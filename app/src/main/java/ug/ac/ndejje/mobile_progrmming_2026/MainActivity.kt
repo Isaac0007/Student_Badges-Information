@@ -5,10 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,26 +16,33 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.modifier.modifierLocalMapOf
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ug.ac.ndejje.mobile_progrmming_2026.ui.theme.Mobile_progrmming_2026Theme
+import java.nio.channels.spi.AsynchronousChannelProvider.provider
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,8 +61,11 @@ class MainActivity : ComponentActivity() {
 fun StudentInfo(student: Student) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxWidth().padding(16.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
     ) {
+
         Image(
             painter = painterResource(id = student.profileImageId),
             contentDescription = "Profile Image",
@@ -73,6 +81,10 @@ fun StudentInfo(student: Student) {
         )
         Text(
             text = student.regNumber,
+            color = Color.Gray
+        )
+        Text(
+            text = student.programme,
             color = Color.Gray
         )
     }
@@ -95,22 +107,56 @@ fun StudentIDcard(student: Student){
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             StudentInfo(student)
-            Button(onClick = {/*Action here*/}) {
-                Text("Mark Present") }
+            Button(onClick = {StudentProvider.toggleverification(student.id)},
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if(student.isVerified)
+                    Color.Green else Color.Red
+
+                )
+            ){
+                Text(
+                    text=if (student.isVerified) "Present" else "Absent"
+                ) }
         }
 
     }
 }
 @Composable
 fun StudentDirectory(){
+    var searchQuery by remember { mutableStateOf("") }
+    val filteredStudents=provider.studentList.filter{
+        student-Student.name.contains(searchQuery,
+            IgnoreCase=true)
+    }
+
     val students= StudentProvider.studentList
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp)
-    ) {
-        items(students){ student->
-            StudentIDcard(student = student)
-        Spacer(modifier = Modifier.height(12.dp))
+    Column {
+        TextField(
+            value = searchQuery,
+            onValueChange = { newValue -> searchQuery = newValue },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            shape = RoundedCornerShape(24.dp),
+            colors = TextFieldDefaults.colors(focusedIndicatorColor=Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent ),
+            label = { Text(text = "Search Students") },
+            leadingIcon = {
+                Icon(
+                    Icons.Default.Search,
+                    contentDescription = null
+                )
+            }
+        )
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(20.dp)
+        ) {
+
+            items(students) { student ->
+                StudentIDcard(student = student)
+                Spacer(modifier = Modifier.height(12.dp))
+            }
         }
     }
 }
