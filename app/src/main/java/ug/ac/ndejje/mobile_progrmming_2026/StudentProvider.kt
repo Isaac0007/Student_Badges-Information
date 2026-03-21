@@ -5,7 +5,7 @@ import androidx.compose.runtime.mutableStateListOf
 class StudentProvider {
     companion object {
         val studentList = mutableStateListOf(
-            Student(1, "Akello Stellamaris", "24/2/314/001", "BIT", R.drawable.female_1, true),
+            Student(1, "Akello Stellamaris", "24/2/314/001", "BIT", R.drawable.female_1, false),
             Student(2, "Kirya James", "24/2/314/002", "BCS", R.drawable.male_1, false),
             Student(3, "Mbabazi Joan", "24/2/314/003", "BIT", R.drawable.female_2, true),
             Student(4, "Kato Johnmary", "24/2/314/004", "BSE", R.drawable.male_2, false),

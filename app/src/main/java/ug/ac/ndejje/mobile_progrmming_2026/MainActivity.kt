@@ -20,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
@@ -42,7 +41,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ug.ac.ndejje.mobile_progrmming_2026.ui.theme.Mobile_progrmming_2026Theme
-import java.nio.channels.spi.AsynchronousChannelProvider.provider
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,7 +48,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             Mobile_progrmming_2026Theme {
-                StudentDirectory()
+                StudentDirectory(provider = StudentProvider())
 
             }
         }
@@ -92,7 +90,7 @@ fun StudentInfo(student: Student) {
 }
 
 @Composable
-fun StudentIDcard(student: Student){
+fun StudentIDcard(student: Student,provider: StudentProvider){
     ElevatedCard(
         modifier = Modifier
             .fillMaxWidth()
@@ -122,11 +120,13 @@ fun StudentIDcard(student: Student){
     }
 }
 @Composable
-fun StudentDirectory(){
+fun StudentDirectory(provider: StudentProvider){
     var searchQuery by remember { mutableStateOf("") }
-    val filteredStudents=provider.studentList.filter{
-        student-Student.name.contains(searchQuery,
-            IgnoreCase=true)
+    val filteredStudents= StudentProvider.studentList.filter{
+        student->student.name.contains(searchQuery,
+            ignoreCase=true)
+         }
+        .sortedBy { it.name
     }
 
     val students= StudentProvider.studentList
@@ -153,8 +153,8 @@ fun StudentDirectory(){
             contentPadding = PaddingValues(20.dp)
         ) {
 
-            items(students) { student ->
-                StudentIDcard(student = student)
+            items(filteredStudents) { student ->
+                StudentIDcard(student = student, provider= provider)
                 Spacer(modifier = Modifier.height(12.dp))
             }
         }
@@ -166,6 +166,6 @@ fun StudentDirectory(){
 @Composable
 fun StudentInfoPreview() {
     Mobile_progrmming_2026Theme {
-        StudentDirectory()
+        StudentDirectory(provider = StudentProvider())
     }
 }
