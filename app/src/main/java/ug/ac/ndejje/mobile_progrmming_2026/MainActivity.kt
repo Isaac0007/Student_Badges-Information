@@ -129,7 +129,6 @@ fun StudentDirectory(provider: StudentProvider){
         .sortedBy { it.name
     }
 
-    val students= StudentProvider.studentList
     Column {
         TextField(
             value = searchQuery,
